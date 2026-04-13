@@ -1,15 +1,14 @@
 package mamonova.com.jettyjerseytask.repository;
 
-import jakarta.validation.constraints.Max;
-
-import java.util.HashMap;
-import java.util.List;
+import java.util.Collections;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class InMemoryRepository {
-    private final HashMap<Integer, String> storage;
+    private final ConcurrentHashMap<Integer, String> storage;
     public InMemoryRepository() {
-        storage = new HashMap<>();
+        storage = new ConcurrentHashMap<>();
     }
 
     public void save(int id, String name) throws Exception {
@@ -23,7 +22,7 @@ public class InMemoryRepository {
         return Optional.ofNullable(storage.get(id));
     }
 
-    public List<String> findAll() {
-        return storage.entrySet().stream().map(entry -> entry.getValue()).toList();
+    public Map<Integer, String> findAll() {
+        return Collections.unmodifiableMap(storage);
     }
 }

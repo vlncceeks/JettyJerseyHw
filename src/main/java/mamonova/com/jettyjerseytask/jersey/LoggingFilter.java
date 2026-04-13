@@ -9,7 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 @Provider
-public class ValidationFilter implements ContainerRequestFilter {
+public class LoggingFilter implements ContainerRequestFilter {
     @Override
     public void filter(ContainerRequestContext ctx) throws IOException {
         InputStream stream = ctx.getEntityStream();

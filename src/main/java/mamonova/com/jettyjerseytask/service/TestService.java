@@ -1,11 +1,14 @@
 package mamonova.com.jettyjerseytask.service;
 
+import mamonova.com.jettyjerseytask.dto.request.AddValueRequest;
+import mamonova.com.jettyjerseytask.dto.response.ValueResponse;
+import mamonova.com.jettyjerseytask.exception.ConflictException;
+import mamonova.com.jettyjerseytask.exception.NotFoundException;
 import mamonova.com.jettyjerseytask.repository.InMemoryRepository;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
 
 public class TestService {
     private final InMemoryRepository repo;
@@ -14,24 +17,27 @@ public class TestService {
         this.repo = new InMemoryRepository();
     }
 
-    public String add(String value) {
+    public ValueResponse add(AddValueRequest request) {
         int id = counter.incrementAndGet();
+        String value = request.value();
         try {
             repo.save(id, value);
-            return value + " added";
+            return new ValueResponse(id, value);
         } catch (Exception e) {
             counter.decrementAndGet();
-            return value + " has already been added";
+            throw new ConflictException(value + " has already been added");
         }
     }
-    public String getAll() {
-        List<String> values = repo.findAll();
-        if (values.isEmpty()) return "Empty storage";
-        return "Values: " + values.stream().collect(Collectors.joining(", "));
+
+    public List<ValueResponse> getAll() {
+        return repo.findAll().entrySet().stream()
+                .map(entry -> new ValueResponse(entry.getKey(), entry.getValue()))
+                .toList();
     }
 
-    public String get(int id) {
+    public ValueResponse get(int id) {
         Optional<String> result = repo.find(id);
-        return result.isPresent() ? "Value: " + result.get() : "Value with this ID does not exist";
+        if (result.isPresent()) return new ValueResponse(id, result.get());
+        throw new NotFoundException("Value with this ID does not exist");
     }
 }

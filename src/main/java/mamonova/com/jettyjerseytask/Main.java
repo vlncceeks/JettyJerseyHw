@@ -1,7 +1,8 @@
 package mamonova.com.jettyjerseytask;
 
+import mamonova.com.jettyjerseytask.exception.GlobalExceptionMapper;
+import mamonova.com.jettyjerseytask.jersey.LoggingFilter;
 import mamonova.com.jettyjerseytask.jersey.Resource;
-import mamonova.com.jettyjerseytask.jersey.ValidationFilter;
 import org.eclipse.jetty.server.Server;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
@@ -16,7 +17,8 @@ public class Main {
 
         ResourceConfig config = new ResourceConfig();
         config.register(new Resource());
-        config.register(new ValidationFilter());
+        config.register(new LoggingFilter());
+        config.register(new GlobalExceptionMapper());
 
         ServletHolder servlet = new ServletHolder(new ServletContainer(config));
         context.addServlet(servlet, "/*");
